@@ -159,6 +159,10 @@ class JarvisConfig:
         }
 
 
+_AUDIO_DEFAULTS = AudioConfig()
+_COMMANDS_DEFAULTS = CommandsConfig()
+
+
 def load_config(path: str | Path) -> JarvisConfig:
     config_path = Path(path).resolve()
     with config_path.open("rb") as handle:
@@ -186,7 +190,7 @@ def load_config(path: str | Path) -> JarvisConfig:
             system_prompt=str(profile["system_prompt"]),
         )
 
-    config = JarvisConfig(
+    return JarvisConfig(
         source_path=config_path,
         audio=AudioConfig(
             input_device=str(audio_raw.get("input_device", "default")),
@@ -196,8 +200,8 @@ def load_config(path: str | Path) -> JarvisConfig:
             sample_width=int(audio_raw.get("sample_width", 2)),
             beep_path=_resolve_path(base_dir, audio_raw.get("beep_path", "assets/beep.wav")),
             capture_chunk_ms=int(audio_raw.get("capture_chunk_ms", 30)),
-            record_command=str(audio_raw.get("record_command", AudioConfig.record_command)),
-            playback_command=str(audio_raw.get("playback_command", AudioConfig.playback_command)),
+            record_command=str(audio_raw.get("record_command", _AUDIO_DEFAULTS.record_command)),
+            playback_command=str(audio_raw.get("playback_command", _AUDIO_DEFAULTS.playback_command)),
         ),
         wakeword=WakeWordConfig(
             engine=str(wake_raw.get("engine", "openwakeword")),
@@ -251,10 +255,9 @@ def load_config(path: str | Path) -> JarvisConfig:
             rhasspy_config_path=_resolve_path(base_dir, paths_raw.get("rhasspy_config_path", "deploy/rhasspy/configuration.yaml")),
         ),
         commands=CommandsConfig(
-            wakeword=str(commands_raw.get("wakeword", CommandsConfig.wakeword)),
-            asr=str(commands_raw.get("asr", CommandsConfig.asr)),
-            tts=str(commands_raw.get("tts", CommandsConfig.tts)),
-            rhasspy=str(commands_raw.get("rhasspy", CommandsConfig.rhasspy)),
+            wakeword=str(commands_raw.get("wakeword", _COMMANDS_DEFAULTS.wakeword)),
+            asr=str(commands_raw.get("asr", _COMMANDS_DEFAULTS.asr)),
+            tts=str(commands_raw.get("tts", _COMMANDS_DEFAULTS.tts)),
+            rhasspy=str(commands_raw.get("rhasspy", _COMMANDS_DEFAULTS.rhasspy)),
         ),
     )
-    return config

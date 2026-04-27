@@ -49,6 +49,7 @@ class JarvisSupervisor:
         transcriber = WyomingTranscriber(config.asr)
         chat_model = LiteRtLmChatModel(config.llm)
         synthesizer = WyomingPiperSynthesizer(config.tts, audio_output)
+        wakeword: WakeWordEngine
         if config.wakeword.engine == "manual":
             wakeword = ManualWakeWordEngine(config.wakeword.keyword_name)
         else:
@@ -63,6 +64,9 @@ class JarvisSupervisor:
 
     async def run_benchmark(self, transcript_override: str) -> TurnResult:
         return await self._handle_turn(transcript_override=transcript_override)
+
+    async def calibrate_audio(self, seconds: float) -> float:
+        return await self._recorder.calibrate(seconds)
 
     async def _handle_turn(self, transcript_override: str | None = None) -> TurnResult:
         timings = TurnTimings()

@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-import asyncio
 
 from jarvis.audio import AudioBuffer
 from jarvis.config import AsrConfig

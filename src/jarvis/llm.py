@@ -13,13 +13,11 @@ from jarvis.text import build_prompt
 
 class ChatModel(ABC):
     @abstractmethod
-    async def generate(self, question: str) -> AsyncIterator[str]:
+    def generate(self, question: str) -> AsyncIterator[str]:
         raise NotImplementedError
 
     async def complete_text(self, question: str) -> str:
-        chunks: list[str] = []
-        async for chunk in self.generate(question):
-            chunks.append(chunk)
+        chunks = [chunk async for chunk in self.generate(question)]
         return "".join(chunks).strip()
 
 

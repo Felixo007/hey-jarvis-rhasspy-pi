@@ -5,7 +5,6 @@ from pathlib import Path
 import asyncio
 import json
 import logging
-import shlex
 import subprocess
 import sys
 
@@ -83,7 +82,7 @@ async def _run_async(args: Namespace) -> int:
 
     if args.command == "calibrate-audio":
         supervisor = JarvisSupervisor.from_config(config)
-        average = await supervisor._recorder.calibrate(args.seconds)  # noqa: SLF001
+        average = await supervisor.calibrate_audio(args.seconds)
         recommended = round(max(100.0, average * 1.6), 1)
         print(json.dumps({
             "background_rms": average,
