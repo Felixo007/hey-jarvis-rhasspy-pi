@@ -1,0 +1,78 @@
+[audio]
+input_device = "default"
+output_device = "default"
+sample_rate = 16000
+input_channels = 1
+sample_width = 2
+beep_path = "../assets/beep.wav"
+capture_chunk_ms = 30
+record_command = "arecord -q -D {device} -r {rate} -c {channels} -f S16_LE -t raw"
+playback_command = "aplay -q -D {device} -r {rate} -c {channels} -f S16_LE -t raw"
+
+[wakeword]
+engine = "openwakeword"
+uri = "tcp://127.0.0.1:10400"
+keyword_name = "hey_jarvis"
+model_path = "../models/wakeword/hey_jarvis.tflite"
+threshold = 0.55
+cooldown_seconds = 3.0
+
+[asr]
+backend = "wyoming-whisper"
+uri = "tcp://127.0.0.1:10300"
+language = "de"
+model_name = "base"
+model_path = "../models/whisper/ggml-base.bin"
+vad_backend = "webrtcvad"
+vad_sensitivity = 2
+min_silence_ms = 800
+min_speech_ms = 240
+max_speech_seconds = 12
+energy_threshold = 240
+
+[llm]
+backend = "litert-lm"
+cli_command = "litert-lm"
+command_template = "{cli} run --from-huggingface-repo={repo} {model_file} --prompt={prompt}"
+default_profile = "fast"
+max_tokens = 192
+temperature = 0.2
+answer_style = "kurz"
+
+[llm.profiles.fast]
+repo = "google/gemma-3n-E2B-it-litert-lm"
+model_file = "gemma-3n-E2B-it-int4"
+label = "Gemma 3n E2B int4"
+system_prompt = "Du bist Hey Jarvis. Antworte auf Deutsch, direkt, hilfreich und in 1 bis 3 Saetzen."
+
+[llm.profiles.quality]
+repo = "litert-community/gemma-4-E2B-it-litert-lm"
+model_file = "gemma-4-E2B-it.litertlm"
+label = "Gemma 4 E2B"
+system_prompt = "Du bist Hey Jarvis. Antworte auf Deutsch, klar und hilfreich. Halte Antworten kurz, ausser die Frage verlangt mehr Details."
+
+[tts]
+backend = "wyoming-piper"
+uri = "tcp://127.0.0.1:10200"
+voice_name = "de_DE-thorsten-medium"
+volume = 1.0
+speed = 1.0
+output_rate = 22050
+
+[runtime]
+suppress_wake_during_tts = true
+log_level = "INFO"
+no_speech_timeout_seconds = 8.0
+
+[paths]
+data_dir = "../data"
+models_dir = "../models"
+logs_dir = "../logs"
+state_dir = "../data/state"
+rhasspy_config_path = "../deploy/rhasspy/configuration.yaml"
+
+[commands]
+wakeword = "wyoming-openwakeword --uri tcp://0.0.0.0:10400 --custom-model-dir {models_dir}/wakeword"
+asr = "whisper-server --host 0.0.0.0 --port 10300 -m {asr_model_path}"
+tts = "python3 -m wyoming_piper --uri tcp://0.0.0.0:10200 --voice {tts_voice_name}"
+rhasspy = "python3 -m rhasspy3_http_api --config {rhasspy_config_path}"

@@ -1,0 +1,41 @@
+# Sample Rhasspy 3 configuration for Hey Jarvis.
+# Generate a fresh version with:
+#   jarvis render-rhasspy --config /etc/hey-jarvis/jarvis.toml --output /etc/hey-jarvis/rhasspy/configuration.yaml
+
+pipelines:
+  default:
+    detect:
+      wake: openwakeword
+    transcribe:
+      asr: whispercpp
+      vad: webrtcvad
+    handle:
+      handle: jarvis_local
+    speak:
+      tts: piper
+      snd: aplay
+
+servers:
+  wake:
+    openwakeword:
+      uri: "tcp://127.0.0.1:10400"
+  asr:
+    whispercpp:
+      uri: "tcp://127.0.0.1:10300"
+  tts:
+    piper:
+      uri: "tcp://127.0.0.1:10200"
+  handle:
+    jarvis_local:
+      uri: "tcp://127.0.0.1:10500"
+
+programs:
+  vad:
+    webrtcvad:
+      sensitivity: 2
+  snd:
+    aplay:
+      command: "aplay -q -D default -r {rate} -c {channels} -f S16_LE -t raw"
+
+# Start the local handle server separately:
+# jarvis --config /etc/hey-jarvis/jarvis.toml serve-handle --host 127.0.0.1 --port 10500

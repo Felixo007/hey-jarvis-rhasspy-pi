@@ -1,0 +1,15 @@
+[Unit]
+Description=Hey Jarvis Supervisor
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hey-jarvis
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/hey-jarvis/.venv/bin/jarvis --config /etc/hey-jarvis/jarvis.toml run
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

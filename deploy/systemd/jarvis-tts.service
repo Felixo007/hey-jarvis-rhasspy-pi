@@ -1,0 +1,15 @@
+[Unit]
+Description=Hey Jarvis TTS Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/hey-jarvis
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/hey-jarvis/.venv/bin/jarvis --config /etc/hey-jarvis/jarvis.toml service-run tts
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
